@@ -1,0 +1,10 @@
+{
+  "id": 987654321,
+  "username": "johndoe",
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "password": "Password123",
+  "phone": "555-1234",
+  "userStatus": 1
+}
