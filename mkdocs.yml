@@ -1,0 +1,92 @@
+site_name: RestAssured API Automation Framework
+site_description: Comprehensive documentation for the Petstore API Automation Framework using RestAssured
+site_author: API Automation Team
+repo_url: https://github.com/your-repo/petstore-api-automation
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Overview: getting-started/overview.md
+    - Installation: getting-started/installation.md
+    - Configuration: getting-started/configuration.md
+  - Framework Architecture:
+    - Project Structure: architecture/project-structure.md
+    - Core Components: architecture/core-components.md
+    - Design Patterns: architecture/design-patterns.md
+  - API Reference:
+    - Base Classes: api/base-classes.md
+    - Client Classes: api/client-classes.md
+    - Model Classes: api/model-classes.md
+    - Utility Classes: api/utility-classes.md
+  - Testing Guide:
+    - Writing Tests: testing/writing-tests.md
+    - Test Data Management: testing/test-data.md
+    - Assertions & Validations: testing/assertions.md
+    - Test Reports: testing/reports.md
+  - Best Practices:
+    - Code Standards: best-practices/code-standards.md
+    - Error Handling: best-practices/error-handling.md
+    - Performance Tips: best-practices/performance.md
+  - Examples:
+    - Pet API Examples: examples/pet-examples.md
+    - User API Examples: examples/user-examples.md
+    - Store API Examples: examples/store-examples.md
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+  - mermaid2:
+      arguments:
+        theme: default
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - footnotes
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+extra:
+  version: 1.0.0
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/your-repo
+    - icon: fontawesome/brands/docker
+      link: https://hub.docker.com/

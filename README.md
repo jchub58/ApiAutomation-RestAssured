@@ -66,3 +66,52 @@ Here are examples of core capabilities validated within the project:
 Powered by *Allure*, the test automation logs are meticulously structured:
 *   Includes request bindings, dynamic IDs, and console responses safely stored.
 *   Uses descriptive annotations: `@Epic`, `@Feature`, `@Story`, `@Severity`, `@Step`, ensuring clear business traceability against individual API actions.
+
+## Documentation
+
+This framework includes comprehensive documentation built with MkDocs to help you understand and use the framework effectively.
+
+### Setting Up Documentation
+
+1. **Install Python** (if not already installed)
+2. **Install MkDocs dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Run Documentation Locally**:
+   ```bash
+   mkdocs serve
+   ```
+   This will start a local development server at `http://127.0.0.1:8000`
+
+4. **Build Documentation**:
+   ```bash
+   mkdocs build
+   ```
+   This generates the documentation in the `site/` directory
+
+### Documentation Structure
+
+- **Getting Started**: Overview, installation, and configuration
+- **Framework Architecture**: Project structure and core components
+- **API Reference**: Detailed documentation of all classes and methods
+- **Testing Guide**: How to write effective tests
+- **Best Practices**: Guidelines for maintainable test code
+- **Examples**: Real-world test scenarios and implementations
+
+### Key Documentation Features
+
+- **Searchable Content**: Full-text search across all documentation
+- **Code Examples**: Copy-pasteable code snippets
+- **Interactive Diagrams**: Mermaid diagrams for visual understanding
+- **Dark/Light Mode**: Toggle between themes
+- **Mobile Responsive**: Works on all device sizes
+
+## Support and Contribution
+
+For questions, issues, or contributions:
+1. Check the comprehensive documentation first
+2. Review existing test examples
+3. Follow the established patterns and conventions
+4. Ensure all new code includes proper documentation
