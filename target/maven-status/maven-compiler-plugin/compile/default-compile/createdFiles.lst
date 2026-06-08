@@ -1,0 +1,13 @@
+models\Tag.class
+models\Pet.class
+client\UserClient.class
+utils\TestDataBuilder.class
+models\User.class
+models\Category.class
+utils\ConfigReader.class
+client\PetClient.class
+base\BaseAPI.class
+utils\APIConstants.class
+utils\RandomDataGenerator.class
+client\StoreClient.class
+models\Order.class
