@@ -11,6 +11,8 @@ import models.Pet;
 import org.testng.Assert;
 import utils.TestDataBuilder;
 
+import java.util.Map;
+
 public class StoreSteps {
 
     private final StoreClient storeClient = new StoreClient();
@@ -62,6 +64,11 @@ public class StoreSteps {
         context.setResponse(storeClient.deleteOrder(orderPayload.getId()));
     }
 
+    @When("I send a GET request to retrieve store inventory")
+    public void iSendAGetRequestToRetrieveStoreInventory() {
+        context.setResponse(storeClient.getInventory());
+    }
+
     // ─── And ──────────────────────────────────────────────────────────────────
 
     @And("the response should contain the correct order id")
@@ -83,5 +90,12 @@ public class StoreSteps {
     public void aGetRequestForTheDeletedOrderShouldReturn404() {
         Response getResponse = storeClient.getOrderById(orderPayload.getId());
         Assert.assertEquals(getResponse.getStatusCode(), 404);
+    }
+
+    @And("the inventory response should not be empty")
+    public void theInventoryResponseShouldNotBeEmpty() {
+        Map<String, Integer> inventory = context.getResponse().jsonPath().getMap("$");
+        Assert.assertNotNull(inventory, "Inventory map should not be null");
+        Assert.assertFalse(inventory.isEmpty(), "Inventory map should not be empty");
     }
 }

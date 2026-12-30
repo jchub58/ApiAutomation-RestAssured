@@ -23,3 +23,8 @@ Feature: Store Order Management API
     When I send a DELETE request for the order
     Then the response status code should be 200
     And a GET request for the deleted order should return 404
+
+  Scenario: Retrieve store inventory by status
+    When I send a GET request to retrieve store inventory
+    Then the response status code should be 200
+    And the inventory response should not be empty
