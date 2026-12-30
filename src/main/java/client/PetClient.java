@@ -45,4 +45,13 @@ public class PetClient {
                 .when()
                 .delete(APIConstants.PET_ENDPOINT + "/{petId}");
     }
+
+    @Step("Find pets by status: {status}")
+    public Response findPetsByStatus(String status) {
+        return given()
+                .spec(BaseAPI.getRequestSpec())
+                .queryParam("status", status)
+                .when()
+                .get(APIConstants.PET_FIND_BY_STATUS_ENDPOINT);
+    }
 }

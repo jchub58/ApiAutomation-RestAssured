@@ -36,4 +36,12 @@ public class StoreClient {
                 .when()
                 .delete(APIConstants.STORE_ORDER_ENDPOINT + "/{orderId}");
     }
+
+    @Step("Get store inventory")
+    public Response getInventory() {
+        return given()
+                .spec(BaseAPI.getRequestSpec())
+                .when()
+                .get(APIConstants.STORE_INVENTORY_ENDPOINT);
+    }
 }

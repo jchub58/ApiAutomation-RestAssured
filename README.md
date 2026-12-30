@@ -1,117 +1,146 @@
-# Petstore API Automation Framework
+# Petstore API Automation — BDD Framework
 
 ## Project Overview
-This repository contains a simple, professional, and scalable API Test Automation framework built in Java. It automates the target endpoints for the Swagger Petstore API (https://petstore.swagger.io/). The framework demonstrates real-world test automation principles, focusing on clean architecture, reusability, and maintainability. It covers essential capabilities required for validating APIs reliably in a CI/CD pipeline environment.
+A professional, BDD-style REST API automation framework built with **Java + Rest Assured + Cucumber**. It automates core endpoints of the [Swagger Petstore API](https://petstore.swagger.io/) using human-readable **Gherkin feature files**, a clean layered architecture, and rich Allure reporting.
+
+Designed for real-world use and GitHub portfolio presentation.
+
+---
 
 ## Tech Stack
-*   **Language:** Java 11
-*   **Core Library:** Rest Assured
-*   **Test Runner:** TestNG
-*   **Build Tool:** Maven
-*   **Serialization/Deserialization:** Jackson Databind
-*   **Test Data Generation:** Java Faker
-*   **Reporting:** Allure
-*   **CI/CD:** Jenkins (Pipeline Support via `Jenkinsfile`)
+
+| Tool | Purpose |
+|------|---------|
+| Java 11 | Core language |
+| Rest Assured 5.x | HTTP client & response validation |
+| Cucumber 7 (cucumber-java, cucumber-testng) | BDD test runner + Gherkin |
+| TestNG 7 | Underlying test runner (via `cucumber-testng`) |
+| Jackson | POJO ↔ JSON serialization |
+| Java Faker | Dynamic test data generation |
+| Allure (`allure-cucumber7-jvm`) | Rich HTML reporting |
+| Maven | Build & dependency management |
+| Jenkins | CI/CD (via `Jenkinsfile`) |
+
+---
 
 ## Framework Architecture
-The framework relies on a modular, layered design with distinct responsibilities to ensure separation of concerns:
 
-1.  **Base Layer (`src/main/java/base`)**:
-    *   `BaseAPI`: Configures standard `RequestSpecification` and `ResponseSpecification` templates ensuring DRY (Don't Repeat Yourself) principle. It integrates directly with Allure and console Logging Filters.
-    *   `BaseTest`: Provides the necessary TestNG configurations (e.g. `@BeforeSuite`, `@BeforeClass`) inherited by test classes to set common preconditions.
-2.  **Models Layer (`src/main/java/models`)**:
-    *   POJOs (Plain Old Java Objects) mapped to request and response payloads, ensuring we interact with Java objects rather than hardcoded JSON strings. Includes models like `Pet`, `User`, `Category`, `Tag`, and `Order`.
-3.  **Client Layer (`src/main/java/client`)**:
-    *   Encapsulates REST capability for standard domains (`PetClient`, `UserClient`, `StoreClient`). These classes construct and perform all the relevant HTTP requests (`GET`, `POST`, `PUT`, `DELETE`).
-4.  **Utilities (`src/main/java/utils`)**:
-    *   Common helpers for dynamic tasks, e.g., `ConfigReader` to fetch dynamic properties, `TestDataBuilder` to create fake object properties using `RandomDataGenerator` (with Faker).
-5.  **Test Layer (`src/test/java/tests`)**:
-    *   Clean TestNG test classes calling client methods and executing assertions/validations.
-6.  **Configurations & Test Data**:
-    *   `config.properties` for easily adjustable environmental variables (like `baseUrl`). `testdata/` storing examples/templates of static test files.
+```
+src
+├── main/java
+│   ├── base/
+│   │   └── BaseAPI.java          ← RequestSpec / ResponseSpec builder (Allure + logging filters)
+│   ├── client/
+│   │   ├── PetClient.java        ← Pet API methods (createPet, getPetById, …)
+│   │   ├── UserClient.java       ← User API methods
+│   │   └── StoreClient.java      ← Store/Order API methods
+│   ├── models/
+│   │   ├── Pet.java, Category.java, Tag.java
+│   │   ├── User.java
+│   │   └── Order.java
+│   └── utils/
+│       ├── ConfigReader.java     ← Reads config.properties
+│       ├── TestDataBuilder.java  ← Composes POJO payloads
+│       ├── RandomDataGenerator.java ← JavaFaker wrappers
+│       └── APIConstants.java     ← Endpoint path constants
+│
+└── test
+    ├── java
+    │   ├── hooks/
+    │   │   └── Hooks.java        ← @Before/@After — initialises RestAssured specs per scenario
+    │   ├── runner/
+    │   │   └── TestRunner.java   ← @CucumberOptions — wires features → steps → Allure
+    │   └── steps/
+    │       ├── ScenarioContext.java  ← Shared state (Response) injected via PicoContainer
+    │       ├── CommonSteps.java      ← Shared step: "the response status code should be {int}"
+    │       ├── PetSteps.java         ← Pet Gherkin step definitions
+    │       ├── UserSteps.java        ← User Gherkin step definitions
+    │       └── StoreSteps.java       ← Store Gherkin step definitions
+    └── resources
+        ├── features/
+        │   ├── pet.feature       ← Pet CRUD scenarios
+        │   ├── user.feature      ← User lifecycle scenarios
+        │   └── store.feature     ← Order management scenarios
+        └── allure.properties     ← Allure results directory config
+```
+
+### Layer Responsibilities
+
+| Layer | Responsibility |
+|-------|---------------|
+| **BaseAPI** | Builds the shared `RequestSpecification` (base URI, headers, Allure + console log filters) |
+| **Client** | One class per domain — wraps every API call into a named method returning `Response` |
+| **Models** | POJOs for request payloads — serialized by Jackson; no hardcoded JSON strings |
+| **Utils** | Config reading, random data generation, POJO construction |
+| **Feature Files** | Human-readable Gherkin scenarios — the source of truth for what is tested |
+| **Step Definitions** | Glue code that maps Gherkin steps to Client calls and assertions |
+| **Hooks** | Cross-cutting setup/teardown per scenario (RestAssured initialisation) |
+| **ScenarioContext** | Lightweight PicoContainer-injected object for sharing `Response` across step classes |
+
+---
 
 ## How to Run Tests
 
 ### Prerequisites
-*   JDK 11 or higher installed
-*   Apache Maven installed (3.8.x+)
-*   Allure Commandline installed (to serve reports)
+- JDK 11+
+- Maven 3.8+
+- Allure CLI (`npm install -g allure-commandline` or via [scoop](https://scoop.sh))
 
-### Running tests via Maven
-To clean the project and execute all the API TestNG suites configured in `testng.xml`:
+### Run all tests
 ```bash
 mvn clean test
 ```
 
-### Running a specific Test Class
-To run only a specific category of tests, for example `PetTests`:
+### Run a specific feature by tag
 ```bash
-mvn clean test -Dtest=PetTests
+mvn clean test -Dcucumber.filter.tags="@pet"
+mvn clean test -Dcucumber.filter.tags="@user"
+mvn clean test -Dcucumber.filter.tags="@store"
 ```
 
-### Generating & Viewing the Allure Report
-Because we have the `allure-maven` plugin configured, you can serve the test report locally simply by running:
+### Generate and view Allure report
 ```bash
 mvn allure:serve
 ```
-This sets up a temporary local server and automatically pops up your default browser with rich analytics and API flow insights.
 
-## Sample Test Scenarios
-Here are examples of core capabilities validated within the project:
-*   **Pet Domain**: Create a pet, dynamically fetch a created pet by its ID, verify status updates, and finally, cleanly delete the data generated.
-*   **User Domain**: Perform lifecycle creation of a User using randomized Faker data, fetch validations based on username, and delete the user appropriately.
-*   **Store Domain**: Leverage a created `Pet` payload to trigger a store order generation utilizing `StoreClient`, complete the data checks on correct linkages (`petId` matched), and delete the order.
+---
 
-## Reporting Overview
-Powered by *Allure*, the test automation logs are meticulously structured:
-*   Includes request bindings, dynamic IDs, and console responses safely stored.
-*   Uses descriptive annotations: `@Epic`, `@Feature`, `@Story`, `@Severity`, `@Step`, ensuring clear business traceability against individual API actions.
+## Sample Test Scenarios (Gherkin)
 
-## Documentation
+```gherkin
+@pet
+Feature: Pet Management API
 
-This framework includes comprehensive documentation built with MkDocs to help you understand and use the framework effectively.
+  Scenario: Create a new pet successfully
+    Given I have a valid pet payload
+    When I send a POST request to create the pet
+    Then the response status code should be 200
+    And the response should contain the correct pet id
+    And the response should contain the correct pet name
 
-### Setting Up Documentation
+  Scenario: Delete a pet by ID
+    Given a pet already exists in the system
+    When I send a DELETE request for the pet
+    Then the response status code should be 200
+    And a GET request for the deleted pet should return 404
+```
 
-1. **Install Python** (if not already installed)
-2. **Install MkDocs dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+---
 
-3. **Run Documentation Locally**:
-   ```bash
-   mkdocs serve
-   ```
-   This will start a local development server at `http://127.0.0.1:8000`
+## Configuration
 
-4. **Build Documentation**:
-   ```bash
-   mkdocs build
-   ```
-   This generates the documentation in the `site/` directory
+`src/main/resources/config.properties`:
+```properties
+baseUrl=https://petstore.swagger.io/v2
+timeout=10
+```
+Change `baseUrl` to switch environments without touching test code.
 
-### Documentation Structure
+---
 
-- **Getting Started**: Overview, installation, and configuration
-- **Framework Architecture**: Project structure and core components
-- **API Reference**: Detailed documentation of all classes and methods
-- **Testing Guide**: How to write effective tests
-- **Best Practices**: Guidelines for maintainable test code
-- **Examples**: Real-world test scenarios and implementations
+## Reporting
 
-### Key Documentation Features
-
-- **Searchable Content**: Full-text search across all documentation
-- **Code Examples**: Copy-pasteable code snippets
-- **Interactive Diagrams**: Mermaid diagrams for visual understanding
-- **Dark/Light Mode**: Toggle between themes
-- **Mobile Responsive**: Works on all device sizes
-
-## Support and Contribution
-
-For questions, issues, or contributions:
-1. Check the comprehensive documentation first
-2. Review existing test examples
-3. Follow the established patterns and conventions
-4. Ensure all new code includes proper documentation
+Allure integrates natively with Cucumber 7 via `AllureCucumber7Jvm`. The report maps to:
+- **Feature** → Allure Suite
+- **Scenario** → Allure Test Case
+- **Step** → Allure Step (with attached request/response logs)
