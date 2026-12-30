@@ -9,6 +9,8 @@ import models.Pet;
 import org.testng.Assert;
 import utils.TestDataBuilder;
 
+import java.util.List;
+
 public class PetSteps {
 
     private final PetClient petClient = new PetClient();
@@ -56,6 +58,16 @@ public class PetSteps {
         context.setResponse(petClient.deletePet(petPayload.getId()));
     }
 
+    @When("I send a GET request to find pets by status {string}")
+    public void iSendAGetRequestToFindPetsByStatus(String status) {
+        context.setResponse(petClient.findPetsByStatus(status));
+    }
+
+    @When("I send a GET request for a non-existent pet id")
+    public void iSendAGetRequestForANonExistentPetId() {
+        context.setResponse(petClient.getPetById(999999999999L));
+    }
+
     // ─── And ──────────────────────────────────────────────────────────────────
 
     @And("the response should contain the correct pet id")
@@ -82,5 +94,14 @@ public class PetSteps {
     public void aGetRequestForTheDeletedPetShouldReturn404() {
         Response getResponse = petClient.getPetById(petPayload.getId());
         Assert.assertEquals(getResponse.getStatusCode(), 404);
+    }
+
+    @And("all returned pets should have status {string}")
+    public void allReturnedPetsShouldHaveStatus(String expectedStatus) {
+        List<String> statuses = context.getResponse().jsonPath().getList("status");
+        Assert.assertFalse(statuses.isEmpty(), "Expected at least one pet in response");
+        for (String status : statuses) {
+            Assert.assertEquals(status, expectedStatus);
+        }
     }
 }

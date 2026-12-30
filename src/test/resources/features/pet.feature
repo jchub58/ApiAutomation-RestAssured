@@ -28,3 +28,18 @@ Feature: Pet Management API
     When I send a DELETE request for the pet
     Then the response status code should be 200
     And a GET request for the deleted pet should return 404
+
+  Scenario Outline: Find pets by status
+    When I send a GET request to find pets by status "<status>"
+    Then the response status code should be 200
+    And all returned pets should have status "<status>"
+
+    Examples:
+      | status    |
+      | available |
+      | pending   |
+      | sold      |
+
+  Scenario: Get a non-existent pet by ID
+    When I send a GET request for a non-existent pet id
+    Then the response status code should be 404
