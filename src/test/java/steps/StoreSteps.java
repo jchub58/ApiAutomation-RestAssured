@@ -69,6 +69,11 @@ public class StoreSteps {
         context.setResponse(storeClient.getInventory());
     }
 
+    @When("I send a GET request for a non-existent order id")
+    public void iSendAGetRequestForANonExistentOrderId() {
+        context.setResponse(storeClient.getOrderById(999999999999L));
+    }
+
     // ─── And ──────────────────────────────────────────────────────────────────
 
     @And("the response should contain the correct order id")

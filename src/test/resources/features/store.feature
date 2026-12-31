@@ -28,3 +28,7 @@ Feature: Store Order Management API
     When I send a GET request to retrieve store inventory
     Then the response status code should be 200
     And the inventory response should not be empty
+
+  Scenario: Get a non-existent order by ID
+    When I send a GET request for a non-existent order id
+    Then the response status code should be 404
