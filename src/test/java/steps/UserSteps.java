@@ -50,6 +50,27 @@ public class UserSteps {
         context.setResponse(userClient.deleteUser(userPayload.getUsername()));
     }
 
+    @When("I update the user email to {string}")
+    public void iUpdateTheUserEmailTo(String newEmail) {
+        userPayload.setEmail(newEmail);
+        context.setResponse(userClient.updateUser(userPayload.getUsername(), userPayload));
+    }
+
+    @When("I send a GET request to login with the user credentials")
+    public void iSendAGetRequestToLoginWithTheUserCredentials() {
+        context.setResponse(userClient.loginUser(userPayload.getUsername(), userPayload.getPassword()));
+    }
+
+    @When("I send a GET request to logout the user")
+    public void iSendAGetRequestToLogoutTheUser() {
+        context.setResponse(userClient.logoutUser());
+    }
+
+    @When("I send a GET request for a non-existent username")
+    public void iSendAGetRequestForANonExistentUsername() {
+        context.setResponse(userClient.getUserByUsername("non_existent_user_999999999"));
+    }
+
     // ─── And ──────────────────────────────────────────────────────────────────
 
     @And("the response message should not be null")
@@ -72,5 +93,12 @@ public class UserSteps {
     public void aGetRequestForTheDeletedUserShouldReturn404() {
         Response getResponse = userClient.getUserByUsername(userPayload.getUsername());
         Assert.assertEquals(getResponse.getStatusCode(), 404);
+    }
+
+    @And("a GET request for the user should return email {string}")
+    public void aGetRequestForTheUserShouldReturnEmail(String expectedEmail) {
+        Response getResponse = userClient.getUserByUsername(userPayload.getUsername());
+        Assert.assertEquals(getResponse.getStatusCode(), 200);
+        Assert.assertEquals(getResponse.jsonPath().getString("email"), expectedEmail);
     }
 }
